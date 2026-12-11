@@ -37,7 +37,9 @@ function originGuard(req, res, next) {
 }
 
 function forceHttps(req, res, next) {
-  if (process.env.NODE_ENV !== 'production' || req.secure) return next();
+  const forwardedProto = req.get('x-forwarded-proto');
+  const isHttps = req.secure || forwardedProto?.split(',')[0].trim() === 'https';
+  if (process.env.NODE_ENV !== 'production' || isHttps) return next();
   return res.status(403).json({ error: 'HTTPS is required', code: 'ERR_HTTPS_REQUIRED' });
 }
 

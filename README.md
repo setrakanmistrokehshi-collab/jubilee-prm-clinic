@@ -113,13 +113,14 @@ The API rejects unknown templates and validates Nigerian `234` phone numbers. De
 
 ## Deploy
 
-### Vercel (default)
+### Vercel (separate projects)
 
-- Import the repository, use the repository root, and deploy with the included `vercel.json`. It builds the client from `client/dist` and exposes the API from `api/index.js`.
-- Set backend variables in the Vercel project environment.
-- For separate frontend and API projects, set `VITE_API_URL` on the frontend to the API HTTPS origin without a trailing slash.
-- Set `CLIENT_ORIGIN` on the API project to the exact frontend origin (or a comma-separated list), with `COOKIE_SAME_SITE=none` and `COOKIE_SECURE=true`.
-- Keep the API project's root directory set to the repository root. A `backend` root directory does not contain `api/index.js`.
+- Create one Vercel project with `client/` as its root directory. Its `vercel.json` builds Vite and serves `dist`.
+- Create another Vercel project with `backend/` as its root directory. Its `vercel.json` exposes `api/index.js`.
+- Set `VITE_API_URL` on the frontend project to the backend HTTPS origin without a trailing slash.
+- Set `CLIENT_ORIGIN` on the backend project to the exact frontend origin (or a comma-separated list).
+- Set `COOKIE_SAME_SITE=none` and `COOKIE_SECURE=true` on the backend project.
+- Set the remaining backend secrets in the backend project environment.
 
 ### Render
 
