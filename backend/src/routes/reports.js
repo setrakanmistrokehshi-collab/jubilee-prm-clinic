@@ -1,0 +1,10 @@
+const express = require('express');
+const reports = require('../controllers/reportsController');
+const asyncHandler = require('../middleware/asyncHandler');
+const { allowRoles, requireAuth } = require('../middleware/auth');
+const audit = require('../middleware/audit');
+const router = express.Router();
+router.use(requireAuth);
+router.get('/', allowRoles('admin', 'doctor'), asyncHandler(reports.getReports));
+router.get('/export', allowRoles('admin', 'doctor'), audit('REPORT_EXPORTED', 'Report'), asyncHandler(reports.exportReports));
+module.exports = router;

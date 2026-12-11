@@ -1,0 +1,18 @@
+const express = require('express');
+const admin = require('../controllers/adminController');
+const asyncHandler = require('../middleware/asyncHandler');
+const { validate } = require('../middleware/validate');
+const schemas = require('../utils/schemas');
+const isAdmin = require('../middleware/isAdmin');
+const audit = require('../middleware/audit');
+const requireReauth = require('../middleware/reauth');
+const { requireAuth } = require('../middleware/auth');
+const router = express.Router();
+router.use(requireAuth);
+router.use(isAdmin);
+router.post('/register', validate(schemas.registerUser), audit('USER_CREATED', 'User'), asyncHandler(admin.register));
+router.get('/users', asyncHandler(admin.listUsers));
+router.patch('/users/:id/role', validate(schemas.updateRole), audit('USER_ROLE_CHANGED', 'User'), asyncHandler(admin.updateRole));
+router.patch('/users/:id/ban', validate(schemas.banUser), requireReauth, audit('USER_BAN_CHANGED', 'User'), asyncHandler(admin.banUser));
+router.get('/audit-logs', asyncHandler(admin.auditLogs));
+module.exports = router;
